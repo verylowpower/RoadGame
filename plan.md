@@ -1,135 +1,135 @@
-# Kế hoạch code game RoadGame (Unity 3D URP)
+# RoadGame Implementation Plan (Unity 3D URP)
 
-Ghi chú nền tảng:
-- Project Unity 3D URP, đã cài sẵn New Input System (InputSystem_Actions.inputactions).
-- Kiến trúc đề xuất: Grid-based Top-Down. Mọi nhà, đường và tìm đường dùng tọa độ lưới Vector2Int, sau đó quy đổi sang 3D theo công thức (x * cellSize, 0, y * cellSize).
+Platform notes:
+- Unity 3D URP project with New Input System (`InputSystem_Actions.inputactions`) installed.
+- Proposed architecture: Grid-based Top-Down. All houses, roads, and pathfinding use `Vector2Int` grid coordinates, converted to 3D using `(x * cellSize, 0, y * cellSize)`.
 
-## 1. Luồng gameplay chính (Core Loop)
+## 1. Core Gameplay Loop
 
-1. Khởi tạo game: Spawn Nhà 1 tại (0, 0).
-2. Tự động random spawn Nhà 2 trong phạm vi từ minRadius đến maxRadius.
-3. Người chơi kéo chuột lắp đường trên lưới.
-4. Mỗi khi đặt đường, hệ thống kiểm tra xem nhà chưa nối đã thông tới nhà khác chưa (dùng BFS).
-5. Khi đã nối thành công:
-   - Đánh dấu nhà đó là Connected.
-   - Kích hoạt hoặc spawn phương tiện lưu thông giữa các nhà đã nối.
-   - Random spawn thêm 1 nhà mới trong phạm vi hợp lệ.
-6. Lặp lại từ bước 3.
+1. Game initialization: Spawn House 1 at `(0, 0)`.
+2. Automatically spawn House 2 randomly within `minRadius` to `maxRadius`.
+3. The player drags the mouse to place road tiles on the grid.
+4. Each time a road tile is placed, the system checks whether any unconnected house is now connected to another house (using BFS).
+5. When connected successfully:
+   - Mark that house as `Connected`.
+   - Activate or spawn vehicles traveling between connected houses.
+   - Randomly spawn a new house within a valid range.
+6. Repeat from step 3.
 
-## 2. Cấu trúc thư mục và Script (Assets/2.Script/)
+## 2. Folder and Script Structure (`Assets/2.Script/`)
 
-- Core/GameManager.cs: Điều phối luồng game, nhận sự kiện nối đường để gọi spawn nhà và kích hoạt xe.
-- Grid/GridManager.cs: Quản lý các ô lưới, quy đổi WorldToGrid và GridToWorld, kiểm tra ô trống.
-- Grid/CellData.cs: Lưu trạng thái 1 ô (Empty, House, Road) và tham chiếu tới House hoặc RoadTile.
-- House/House.cs: Đại diện 1 căn nhà, lưu GridPos, IsConnected, HasSpawnedSuccessor.
-- House/HouseSpawner.cs: Tìm ô hợp lệ trong bán kính từ minRadius đến maxRadius và spawn nhà mới.
-- Road/RoadBuilder.cs: Đọc input chuột (New Input System), raycast xuống mặt phẳng y = 0 để đặt hoặc xóa đường.
-- Road/RoadTile.cs: Cập nhật hình dạng và góc xoay ô đường theo 4 ô hàng xóm (Bitmask).
-- Traffic/Pathfinder.cs: Chạy BFS để kiểm tra kết nối và tìm đường ngắn nhất cho xe.
-- Traffic/TrafficManager.cs: Quản lý danh sách xe, phân công lộ trình cho xe chạy qua lại giữa các nhà đã nối.
-- Traffic/Vehicle.cs: Di chuyển mượt theo danh sách điểm (waypoints), xoay đầu xe, xử lý khi đường bị xóa.
+- `Core/GameManager.cs`: Coordinates the game flow, listens to road-connection events to trigger house spawning and vehicle activation.
+- `Grid/GridManager.cs`: Manages grid cells, converts `WorldToGrid` and `GridToWorld`, checks empty cells.
+- `Grid/CellData.cs`: Stores the state of one cell (`Empty`, `House`, `Road`) and references to `House` or `RoadTile`.
+- `House/House.cs`: Represents a house, storing `GridPos`, `IsConnected`, `HasSpawnedSuccessor`.
+- `House/HouseSpawner.cs`: Finds a valid cell within `minRadius` to `maxRadius` and spawns new houses.
+- `Road/RoadBuilder.cs`: Reads mouse input (New Input System), raycasts onto the `y = 0` plane to place or remove roads.
+- `Road/RoadTile.cs`: Updates road tile shape and rotation based on its 4 neighbor cells (Bitmask).
+- `Traffic/Pathfinder.cs`: Runs BFS to check connectivity and find the shortest path for vehicles.
+- `Traffic/TrafficManager.cs`: Manages the vehicle list and assigns routes for vehicles to travel between connected houses.
+- `Traffic/Vehicle.cs`: Moves smoothly along a list of waypoints, rotates the vehicle forward direction, and handles road removal.
 
-## 3. Kế hoạch triển khai từng Phase
+## 3. Phase-by-Phase Implementation Plan
 
-### Phase 1: Nền tảng Grid (GridManager, CellData) - Đã hoàn thành
-Mục tiêu: Có hệ tọa độ lưới ổn định và nhìn thấy được trong Scene View.
+### Phase 1: Grid Foundation (`GridManager`, `CellData`) - Completed
+Goal: Have a stable grid coordinate system visible in the Scene View.
 
-Công việc:
-1. Tạo enum CellType gồm Empty, House, Road.
-2. Trong GridManager, dùng Dictionary với key Vector2Int và value CellData để map có thể mở rộng vô hạn ra 4 phía.
-3. Viết các hàm cơ bản:
-   - WorldToGrid(Vector3 worldPos) trả về Vector2Int.
-   - GridToWorld(Vector2Int gridPos) trả về Vector3 tâm ô với y = 0.
-   - IsCellEmpty(Vector2Int pos).
-   - GetNeighbor4(Vector2Int pos) trả về 4 ô Trên, Phải, Dưới, Trái.
-4. Viết OnDrawGizmos() để vẽ lưới và tô màu theo trạng thái ô giúp dễ debug.
+Tasks:
+1. Create enum `CellType` with `Empty`, `House`, `Road`.
+2. In `GridManager`, use a `Dictionary` with key `Vector2Int` and value `CellData` so the map can expand infinitely in all 4 directions.
+3. Implement basic methods:
+   - `WorldToGrid(Vector3 worldPos)` returning `Vector2Int`.
+   - `GridToWorld(Vector2Int gridPos)` returning `Vector3` cell center with `y = 0`.
+   - `IsCellEmpty(Vector2Int pos)`.
+   - `GetNeighbor4(Vector2Int pos)` returning the 4 cells: Up, Right, Down, Left.
+4. Implement `OnDrawGizmos()` to draw the grid and color cells by state for easy debugging.
 
-Điều kiện xong Phase 1:
-- Nhập hoặc click tọa độ bất kỳ ra đúng ô lưới, Gizmos hiển thị chuẩn.
+Phase 1 exit criteria:
+- Entering or clicking any coordinate resolves to the exact grid cell, and Gizmos display accurately.
 
-### Phase 2: Spawn Nhà và quy tắc phạm vi (House, HouseSpawner) - Đã hoàn thành
-Mục tiêu: Bắt đầu game có Nhà 1 và tự động spawn Nhà 2 trong phạm vi quy định.
+### Phase 2: House Spawning and Range Rules (`House`, `HouseSpawner`) - Completed
+Goal: Start the game with House 1 and automatically spawn House 2 within the configured range.
 
-Công việc:
-1. Tạo Prefab nhà tạm bằng Cube.
-2. Trong House, tạo các biến:
-   - Vector2Int GridPos.
-   - bool IsConnected.
-   - bool HasSpawnedSuccessor để tránh việc xóa đường rồi nối lại làm spawn nhà vô hạn.
-3. Trong HouseSpawner, cấu hình tham số:
-   - minSpawnRadius (ví dụ 3).
-   - maxSpawnRadius (ví dụ 7).
-   - minDistanceBetweenHouses (ví dụ 2, để luôn chừa chỗ lắp đường).
-   - maxAttempts (ví dụ 50).
-4. Viết hàm SpawnInitialHouses():
-   - Đặt Nhà 1 tại (0, 0), gán IsConnected = true và HasSpawnedSuccessor = true.
-   - Gọi SpawnHouseNear tại (0, 0) để tạo Nhà 2 với IsConnected = false.
-5. Viết thuật toán TryFindValidSpawnCell(Vector2Int center):
-   - Random vị trí trong bán kính từ minSpawnRadius đến maxSpawnRadius.
-   - Ô hợp lệ khi IsCellEmpty(pos) là true và khoảng cách tới mọi nhà đã có lớn hơn hoặc bằng minDistanceBetweenHouses.
-   - Nếu thử hết maxAttempts mà không tìm được, tăng tạm maxSpawnRadius thêm 2 rồi tìm lại.
+Tasks:
+1. Create a temporary House prefab using a Cube.
+2. In `House`, declare fields:
+   - `Vector2Int GridPos`.
+   - `bool IsConnected`.
+   - `bool HasSpawnedSuccessor` to prevent deleting and reconnecting a road to spawn houses infinitely.
+3. In `HouseSpawner`, configure parameters:
+   - `minSpawnRadius` (e.g. 3).
+   - `maxSpawnRadius` (e.g. 7).
+   - `minDistanceBetweenHouses` (e.g. 2, to always leave space for building roads).
+   - `maxAttempts` (e.g. 50).
+4. Implement `SpawnInitialHouses()`:
+   - Place House 1 at `(0, 0)`, set `IsConnected = true` and `HasSpawnedSuccessor = true`.
+   - Call `SpawnHouseNear` at `(0, 0)` to create House 2 with `IsConnected = false`.
+5. Implement `TryFindValidSpawnCell(Vector2Int center)`:
+   - Pick a random position within `minSpawnRadius` to `maxSpawnRadius`.
+   - A cell is valid when `IsCellEmpty(pos)` is `true` and distance to all existing houses is greater than or equal to `minDistanceBetweenHouses`.
+   - If `maxAttempts` are exhausted without finding a cell, temporarily expand `maxSpawnRadius` by 2 and retry.
 
-Điều kiện xong Phase 2:
-- Bấm Play luôn xuất hiện 2 nhà không đè nhau, khoảng cách nằm đúng trong phạm vi đã cấu hình.
+Phase 2 exit criteria:
+- Pressing Play always spawns 2 non-overlapping houses within the configured distance range.
 
-### Phase 3: Lắp đường và phát hiện nối thông (RoadBuilder, RoadTile, Pathfinder) - Đang triển khai (đã xong Chặng 3.1)
-Mục tiêu: Kéo chuột đặt đường, tự động phát hiện khi nhà mới đã nối thông và spawn thêm nhà.
+### Phase 3: Road Building and Connectivity Detection (`RoadBuilder`, `RoadTile`, `Pathfinder`) - In Progress (Stage 3.1 completed)
+Goal: Drag the mouse to place roads, automatically detect when a new house is connected, and spawn another house.
 
-Công việc:
-1. Input đặt đường trong RoadBuilder (Đã hoàn thành và đã kiểm thử trên scene):
-   - Dùng Plane(Vector3.up, Vector3.zero) kết hợp Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue()) để lấy vị trí chuột trên mặt đất.
-   - Giữ chuột trái và kéo để đặt đường liên tục vào các ô Empty.
-   - Chuột phải để xóa đường.
-2. Auto-tile đường trong RoadTile bằng 4-bit Bitmask (Đã có RoadTile cơ bản, hoãn phần Bitmask sang Phase 5):
-   - Gán trọng số 4 hướng: North = 1, East = 2, South = 4, West = 8.
-   - Cộng tổng các hướng có Road hoặc House.
-   - Dựa vào giá trị từ 0 đến 15 để chọn mesh và góc xoay (đường cụt, thẳng, cua, ngã 3, ngã 4).
-3. Kiểm tra kết nối trong Pathfinder (Chặng 3.2 - Tiếp theo):
-   - Mỗi khi đặt hoặc xóa đường, RoadBuilder phát sự kiện OnRoadChanged (và đã có sẵn OnRoadRemoved cho Phase 4).
-   - Chạy BFS từ các nhà có IsConnected bằng false, đi qua các ô Road và House.
-   - Nếu chạm được vào ít nhất 1 nhà đang Connected:
-     - Đổi IsConnected thành true.
-     - Nếu HasSpawnedSuccessor đang là false thì đặt thành true và bắn sự kiện OnNewHouseConnected(house).
-4. Nối vòng lặp mở rộng (Chặng 3.3 - Chưa làm):
-   - GameManager lắng nghe OnNewHouseConnected và gọi HouseSpawner.SpawnHouseNear(house.GridPos) để spawn nhà tiếp theo.
+Tasks:
+1. Road placement input in `RoadBuilder` (Completed and tested in scene):
+   - Use `Plane(Vector3.up, Vector3.zero)` with `Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue())` to get the mouse position on the ground.
+   - Hold and drag left mouse button to continuously place roads on `Empty` cells.
+   - Right mouse button to remove roads.
+2. Road auto-tiling in `RoadTile` via 4-bit Bitmask (Basic `RoadTile` created; Bitmask deferred to Phase 5):
+   - Assign 4 directional weights: North = 1, East = 2, South = 4, West = 8.
+   - Sum weights of directions that have a `Road` or `House`.
+   - Use the value from 0 to 15 to choose mesh and rotation (dead-end, straight, corner, T-junction, crossroad).
+3. Connectivity check in `Pathfinder` (Stage 3.2 - Next):
+   - Whenever a road is placed or removed, `RoadBuilder` invokes `OnRoadChanged` (and `OnRoadRemoved` is already prepared for Phase 4).
+   - Run BFS from houses with `IsConnected` equal to `false`, traversing `Road` and `House` cells.
+   - If it reaches at least 1 already-connected house:
+     - Set `IsConnected` to `true`.
+     - If `HasSpawnedSuccessor` is `false`, set it to `true` and trigger `OnNewHouseConnected(house)`.
+4. Close the expansion loop (Stage 3.3 - Pending):
+   - `GameManager` listens to `OnNewHouseConnected` and calls `HouseSpawner.SpawnHouseNear(house.GridPos)` to spawn the next house.
 
-Điều kiện xong Phase 3:
-- Kéo đường nối Nhà 1 và Nhà 2 thì log Connected và Nhà 3 tự động xuất hiện. Nối tiếp Nhà 3 thì ra Nhà 4.
+Phase 3 exit criteria:
+- Dragging a road connecting House 1 and House 2 logs `Connected` and spawns House 3 automatically. Connecting House 3 spawns House 4.
 
-### Phase 4: Phương tiện lưu thông (Pathfinder, TrafficManager, Vehicle)
-Mục tiêu: Khi có từ 2 nhà nối thông trở lên, xe tự chạy qua lại mượt mà.
+### Phase 4: Vehicle Traffic (`Pathfinder`, `TrafficManager`, `Vehicle`)
+Goal: When 2 or more houses are connected, vehicles travel back and forth smoothly.
 
-Công việc:
-1. Tìm đường trong Pathfinder.FindPath:
-   - Dùng BFS (hoặc A*) từ startHouse.GridPos đến targetHouse.GridPos.
-   - Trả về danh sách các ô Vector2Int đi qua.
-   - Chỉ cho phép đi qua ô Road; ô House chỉ là điểm bắt đầu và điểm kết thúc để xe không chạy xuyên qua nhà thứ 3.
-2. Di chuyển xe trong Vehicle:
-   - Đổi danh sách Vector2Int thành danh sách Vector3 waypoints.
-   - Để xe 2 chiều không đâm xuyên nhau, dịch mỗi waypoint sang bên phải hướng đi một đoạn nhỏ:
-     right = Vector3.Cross(Vector3.up, dir).normalized
-     offsetPos = pos + right * laneOffset (ví dụ laneOffset = cellSize * 0.2f).
-   - Trong Update(): dùng Vector3.MoveTowards để di chuyển và Quaternion.Slerp để xoay đầu xe.
-   - Khi đến đích, gọi callback OnReachedDestination cho TrafficManager.
-3. Điều phối xe trong TrafficManager:
-   - Khi có từ 2 nhà Connected trở lên, spawn số xe tương ứng (ví dụ mỗi nhà nối xong thêm 1 xe).
-   - Khi 1 xe tới Nhà B, chọn ngẫu nhiên 1 nhà khác có đường đi tới từ B, tìm đường mới và cho chạy tiếp.
-   - Xử lý khi xóa đường: lắng nghe sự kiện OnRoadRemoved(pos). Nếu ô bị xóa nằm trong lộ trình còn lại của xe thì tìm lại đường từ ô hiện tại; nếu không còn đường thì despawn xe.
+Tasks:
+1. Pathfinding in `Pathfinder.FindPath`:
+   - Use BFS (or A*) from `startHouse.GridPos` to `targetHouse.GridPos`.
+   - Return the list of `Vector2Int` cells along the path.
+   - Only traverse `Road` cells; `House` cells are only the start and end points so vehicles do not drive through intermediate houses.
+2. Vehicle movement in `Vehicle`:
+   - Convert the `Vector2Int` list into a `Vector3` waypoints list.
+   - To keep two-way traffic from overlapping, offset each waypoint to the right of the travel direction by a small amount:
+     `right = Vector3.Cross(Vector3.up, dir).normalized`
+     `offsetPos = pos + right * laneOffset` (e.g. `laneOffset = cellSize * 0.2f`).
+   - In `Update()`: use `Vector3.MoveTowards` to move and `Quaternion.Slerp` to rotate the vehicle.
+   - Upon arrival, invoke the `OnReachedDestination` callback for `TrafficManager`.
+3. Vehicle coordination in `TrafficManager`:
+   - When 2 or more houses are `Connected`, spawn corresponding vehicles (e.g. add 1 vehicle per newly connected house).
+   - When a vehicle arrives at House B, randomly pick another reachable house from B, compute a new path, and continue driving.
+   - Handle road removal: listen to `OnRoadRemoved(pos)`. If the removed cell is in a vehicle's remaining path, recompute a path from its current cell; if no path remains, despawn the vehicle.
 
-Điều kiện xong Phase 4:
-- Nối Nhà 1 và 2 thấy xe chạy qua lại liên tục. Nối thêm Nhà 3 thấy xe chạy sang Nhà 3. Xóa đường giữa chừng không gây lỗi hoặc kẹt xe.
+Phase 4 exit criteria:
+- Connecting House 1 and House 2 results in vehicles driving back and forth continuously. Connecting House 3 lets vehicles drive to House 3. Removing a road mid-trip causes no errors or stuck vehicles.
 
-### Phase 5: Hoàn thiện (Polish)
-Làm sau khi 4 Phase trên chạy ổn định:
-- Auto-tile đường trong RoadTile bằng 4-bit Bitmask (North = 1, East = 2, South = 4, West = 8).
-- Camera Top-Down: Di chuyển bằng WASD hoặc kéo chuột giữa, zoom bằng con lăn chuột.
-- Phản hồi hình ảnh: Hiệu ứng scale khi nhà mới spawn, dấu hiệu báo nhà chưa được nối đường.
-- Tối ưu: Object Pooling cho Vehicle khi thành phố lớn.
-- Giao thông nâng cao (tùy chọn): Raycast phía trước mũi xe để xe sau tự giảm tốc hoặc dừng chờ xe trước.
+### Phase 5: Polish
+To be done after Phases 1-4 run stably:
+- Road auto-tiling in `RoadTile` using 4-bit Bitmask (North = 1, East = 2, South = 4, West = 8).
+- Top-Down Camera: Pan with WASD or middle-mouse drag, zoom with scroll wheel.
+- Visual feedback: Scale animation when a new house spawns, indicator for unconnected houses.
+- Optimization: Object Pooling for `Vehicle` as the city grows.
+- Advanced traffic (optional): Forward raycast in front of each vehicle so following cars slow down or wait for cars ahead.
 
-## 4. Các lỗi hay gặp cần tránh
+## 4. Common Pitfalls to Avoid
 
-1. Xe chạy xuyên nhà: Trong FindPath, chỉ duyệt qua ô Road, chỉ chấp nhận ô House ở điểm đầu và điểm cuối.
-2. Bị kẹt không có chỗ đặt đường: Luôn giữ minDistanceBetweenHouses từ 2 trở lên.
-3. Lỗi Input System: Project đang dùng New Input System, nên dùng UnityEngine.InputSystem (Mouse.current hoặc InputSystem_Actions) thay vì Input.GetMouseButton cũ.
-4. Tách logic khỏi hiển thị: Giữ GridManager và Pathfinder là dữ liệu thuần Vector2Int để sau này dễ thay đổi model 3D và thêm luật mới.
+1. Vehicles driving through houses: In `FindPath`, only traverse `Road` cells, and accept `House` cells only at the start and destination.
+2. Soft-lock with no room for roads: Always keep `minDistanceBetweenHouses` at 2 or higher.
+3. Input System error: The project uses the New Input System, so use `UnityEngine.InputSystem` (`Mouse.current` or `InputSystem_Actions`) instead of legacy `Input.GetMouseButton`.
+4. Separate logic from presentation: Keep `GridManager` and `Pathfinder` on pure `Vector2Int` data so 3D models and rules can be changed easily later.
