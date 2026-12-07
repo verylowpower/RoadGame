@@ -13,6 +13,6 @@ A grid-based top-down 3D road-building game developed with Unity 3D (URP).
 
 - Phase 1 (Grid Foundation): Completed.
 - Phase 2 (House Spawning and Range Rules): Completed.
-- Phase 3 (Road Building and Connectivity Detection): Completed Stage 3.1 (mouse drag road placement and removal) and Stage 3.2 (BFS connectivity check in `PathFinder`); Stage 3.3 (`GameManager` event wiring to spawn new houses) remains.
+- Phase 3 (Road Building and Connectivity Detection): Completed (mouse drag road placement and removal in `RoadBuilder`, BFS connectivity check in `PathFinder`, and `GameController` event wiring to mark houses connected and spawn successor houses).
 - Phase 4 (Vehicle Traffic): Not started.
 - Phase 5 (Polish - Bitmask auto-tiling, top-down camera, effects, optimization): Not started.

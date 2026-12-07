@@ -1,20 +1,26 @@
 # Session Handover Notes - RoadGame Project
 
 ## 1. Goal
-Develop a road-building game in Unity 3D (URP) at workspace `f:/UnityProject/RoadGame` following this gameplay loop:
+Develop a road-building game in Unity 3D (URP `6000.6.8f1`) at workspace `f:/UnityProject/RoadGame` following this gameplay loop:
 - Start with 1 house at `(0, 0)`, then automatically spawn 1 additional house randomly within a configured radius.
 - The player drags the mouse to place road tiles connecting houses on the grid.
 - Once connected, vehicles start traveling back and forth between connected houses.
 - After connecting a new house, the system continues randomly spawning another house within a valid range and repeats the loop.
 
-Mandatory AI working rules:
+Mandatory AI working rules (documented in `Agents.md` and `Agents.vi.md`):
 - The user writes all code independently. AI acts as planner, concept explainer, bug reviewer, and helper on request (do not modify or write gameplay code directly unless explicitly asked by the user).
-- Important rule: From now on, do NOT suggest ready-made code (do not write sample code snippets or solution code). Only provide direction, problem analysis, and algorithmic thinking so the user can write the code themselves.
-- Documentation and plan formatting: avoid special decorative characters (do not use markdown tables, mermaid, emojis, or decorative symbols).
+- Do not suggest ready-made code: Never write sample code snippets or solution code for gameplay tasks. Only provide direction, problem analysis, and algorithmic thinking so the user can write the code themselves.
+- Documentation and response formatting: Avoid special decorative characters (do not use markdown tables, mermaid diagrams, emojis, or decorative symbols).
+- Bilingual documentation sync: Maintain both English (`*.md`) and Vietnamese (`*.vi.md`) versions for project docs (`README`, `plan`, `handover`, `Agents`). Whenever editing documentation, always update both the English and Vietnamese files.
+- Git commit rule for documentation: When committing to Git, commit only the English `*.md` files; keep all Vietnamese `*.vi.md` files local and ignored in `.gitignore`.
 
 ## 2. Current Status
-The 5-Phase plan document is at `f:/UnityProject/RoadGame/plan.md`.
-Actual folder structure under `Assets` includes `1.Scenes`, `2.Script`, and `3.Prefab`.
+Project docs include: `README.md` / `README.vi.md`, `plan.md` / `plan.vi.md`, `handover.md` / `handover.vi.md`, `Agents.md` / `Agents.vi.md` (all `*.vi.md` files are listed in `.gitignore`).
+Actual folder structure under `Assets` includes `1.Scenes`, `2.Script`, `3.Prefab`, and `4.Resources/Material`.
+
+Git state at `https://github.com/verylowpower/RoadGame.git`:
+- Branch `main` is at commit `88d51fe` (`add Readme`, containing only English docs and `.gitignore` on top of `Initial check-in`).
+- Branch `feature/road-function` (currently checked out) is updated on top of `69643d3` (`add Readme`) with completed Phase 3 (`GameController.cs`, `HouseSpawner.cs` `readonly` list, `Propotype.unity` scene wiring, `CameraController.cs` stub), `.gitignore`, `Agents.md`, and synced English docs (`README.md`, `plan.md`, `handover.md`), with all `*.vi.md` files ignored locally.
 
 Completed:
 - Phase 1 (Grid Foundation):
@@ -25,41 +31,54 @@ Completed:
   - `Assets/2.Script/House/House.cs`: Implemented `GridPos`, `IsConnected`, `HasSpawnedSuccessor`, and `Init`.
   - `Assets/2.Script/House/HouseSpawner.cs`: Implemented `SpawnedHouses`, `SpawnHouseAt`, `TryFindValidSpawnCell` (checking radius, empty cell, minimum distance between houses, and auto-expanding radius up to 5 times), `SpawnHouseNear`, `SpawnInitialHouses`, and `Start`.
 - Phase 3 Stage 3.1 (Mouse drag road placement and removal):
-  - `Assets/3.Prefab/Road.prefab`: Temporary road prefab created.
+  - `Assets/3.Prefab/Road.prefab` and `Assets/4.Resources/Material/`: Temporary prefabs and materials created for houses and roads.
   - `Assets/2.Script/Road/RoadTile.cs`: Basic version storing `GridPos` and `Init` (4-bit Bitmask auto-tile deferred to Phase 5).
-  - `Assets/2.Script/Road/RoadBuilder.cs`: Implemented `TryGetMouseToGrid` (New Input System `Mouse.current` with `y = 0` plane raycast), `Update` (mutually exclusive place and remove branches), `PlaceRoad` (places road, updates `GridManager`, invokes `OnRoadChanged`), `RemoveRoad` (gets `CellData` via `GetCell`, checks `Road` type, destroys `roadTile` GameObject, clears cell back to `Empty` via `SetCell`, invokes `OnRoadRemoved` and `OnRoadChanged`), and verified on scene `Assets/1.Scenes/Propotype.unity`.
+  - `Assets/2.Script/Road/RoadBuilder.cs`: Implemented `TryGetMouseToGrid` (New Input System `Mouse.current` with `y = 0` plane raycast), `Update` (mutually exclusive place and remove branches), `PlaceRoad`, `RemoveRoad`, invoking `OnRoadChanged` and `OnRoadRemoved`, verified on scene `Assets/1.Scenes/Propotype.unity`.
+- Phase 3 Stage 3.2 (BFS connectivity check):
+  - `Assets/2.Script/Traffic/PathFinder.cs`: User implemented `public bool BFSCheck(House startHouse)` using local `Queue<Vector2Int>` and `HashSet<Vector2Int>`, inspecting 4 neighbors via `GridManager.GetNeighbor4`, traversing only `CellType.Road` cells, and returning `true` when reaching another `House` with `IsConnected == true`.
+- Phase 3 Stage 3.3 (Expansion loop wiring and scene integration):
+  - `Assets/2.Script/Manager/GameController.cs`: Implemented `RoadCheck()` listening to `RoadBuilder.OnRoadChanged` via `OnEnable`/`OnDisable`, with null guards, two-pass local `List<House>` collection, marking `IsConnected = true`, checking `!HasSpawnedSuccessor`, and calling `HouseSpawner.SpawnHouseNear(h.GridPos)`. Includes commented event placeholder `//public event Action<House> NewHouseSpawned;` for Phase 4.
+  - `Assets/2.Script/House/HouseSpawner.cs`: Marked `spawnedHouse` list as `readonly`.
+  - `Assets/1.Scenes/Propotype.unity`: Attached `PathFinder` and `GameController` to the `Controller` GameObject with all Inspector references assigned (`gridManager`, `houseSpawner`, `roadBuilder`, `pathFinder`).
+- In-progress stub:
+  - `Assets/2.Script/Manager/CameraController.cs`: Created as an empty placeholder (`using UnityEngine;` only).
 
 Pending:
-- Phase 3 Stage 3.2: `Assets/2.Script/Traffic/Pathfinder.cs` (BFS checking house connectivity).
-- Phase 3 Stage 3.3: `Assets/2.Script/Core/GameManager.cs` (listens to road-placement events to mark `Connected` and spawn a new house).
-- Phase 4: Pathfinding `FindPath`, `TrafficManager`, `Vehicle`.
-- Phase 5: Polish (Bitmask auto-tile for `RoadTile`, top-down camera, visual effects, optimization).
+- Phase 4: Shortest-path `PathFinder.FindPath`, `Vehicle`, `TrafficManager` (plus enabling/renaming the house-connected event on `GameController` so `TrafficManager` can subscribe).
+- Phase 5: Polish (`CameraController` top-down pan/zoom, 4-bit Bitmask auto-tile for `RoadTile`, visual effects, object pooling).
 
 ## 3. Key Decisions and Why
 - Grid-based Top-Down architecture using `Vector2Int` converted to 3D via `(x * cellSize, 0, y * cellSize)`: Easy road snapping, empty-cell checks, BFS or A*, and future 4-bit Bitmask auto-tiling.
 - Using `Dictionary` with key `Vector2Int` and value `CellData` in `GridManager`: Allows the map to expand infinitely in all 4 directions.
-- `CellData` is a class (not a struct): Makes it easy to store direct references to `House` and `RoadTile` for road removal and connectivity checks.
+- `CellData` is a `class` (not a `struct`): Makes it easy to store direct references to `House` and `RoadTile` for road removal and connectivity checks.
 - Keep parameter order in `GridManager.SetCell` as `(pos, type, House house = null, RoadTile roadTile = null)`: Avoids breaking existing 3-argument calls in `HouseSpawner.cs`.
 - `GetNeighbor4` returns the 4 fixed directions in order up, right, down, left (North, East, South, West): Matches the order needed later for 4-bit Bitmasking.
 - Use New Input System (`UnityEngine.InputSystem` with `Mouse.current`) plus `Plane(Vector3.up, Vector3.zero)` raycast: Compatible with the installed package and requires no ground collider.
 - Anti-exploit and anti-soft-lock safeguards:
   - Each `House` has `HasSpawnedSuccessor` flag to prevent deleting and reconnecting roads for infinite house spawning.
   - Keep `minDistanceBetweenHouses` at 2 or above so space for road tiles is always preserved.
-  - `Pathfinder.FindPath` only traverses `Road` cells (`House` is only the start and end point) so vehicles do not drive through intermediate houses.
+  - Pathfinding only traverses `Road` cells (`House` is only the start and end point) so vehicles and BFS do not pass through intermediate houses.
 - Two-way lane separation for vehicles (Phase 4): Offset waypoints to the right of travel direction using `Vector3.Cross(Vector3.up, dir).normalized * laneOffset`.
-- Defer `RoadTile` 4-bit Bitmask auto-tiling for later: Prioritize completing the Phase 3 gameplay loop with simple road blocks first.
-- Current event names in `RoadBuilder` are `OnRoadChanged` and `OnRoadRemoved` (note for connecting `GameManager` and `TrafficManager` later).
+- Defer `RoadTile` 4-bit Bitmask auto-tiling to Phase 5: Prioritize completing the Phase 3 gameplay loop with simple road blocks first.
+- Current event names in `RoadBuilder` are `OnRoadChanged` and `OnRoadRemoved` (note for wiring `GameController` and `TrafficManager`).
+- Coordinator script uses folder `Assets/2.Script/Manager/` and class/file name `GameController` (`Assets/2.Script/Manager/GameController.cs`) instead of `Core/GameManager.cs`.
+- Exact file/class name `PathFinder` (capital `F`) with `BFSCheck(House startHouse)`, declaring `Queue<Vector2Int>` and `HashSet<Vector2Int>` locally inside the method so every search starts clean.
+- Bilingual docs and Git branch workflow: Keep English (`*.md`) committed and Vietnamese (`*.vi.md`) local and gitignored; active gameplay code stays on `feature/road-function` while `main` stays clean with documentation.
 
 ## 4. Ruled Out
-- AI writing code directly or providing complete sample code snippets: Ruled out because the user wants to practice programming thinking and write all code themselves.
+- AI writing gameplay code directly or providing complete sample code snippets: Ruled out because the user wants to practice programming thinking and write all code themselves.
 - Legacy Input (`Input.GetMouseButton`): Ruled out because the project uses the New Input System.
 - Fixed-size 2D array for Grid: Ruled out because it is hard to expand infinitely as the city grows.
 - Using `struct` for `CellData`: Ruled out to avoid inconvenience when updating states and storing object references.
 - Allowing pathfinding through intermediate `House` cells: Ruled out to prevent vehicles from cutting across other houses.
+- Storing `CellData` or keeping `Queue`/`HashSet` as class fields in `PathFinder`: Ruled out because `CellData` can be `null`/compared by reference and class-level fields risk stale state across BFS calls.
+- Committing `*.vi.md` files or pushing WIP gameplay code to `main`: Ruled out to keep the Git repository English-only for docs and isolate feature work on `feature/road-function`.
 
 ## 5. Immediate Next Step
-Implement Stage 3.2 and Stage 3.3 to complete the Phase 3 loop (guide thinking only, do not write ready-made code for the user):
-1. Create `Assets/2.Script/Traffic/Pathfinder.cs` (holding a `GridManager` reference).
-2. Implement BFS logic checking whether an unconnected house (`IsConnected == false`) has reached at least one connected house (using `Queue<Vector2Int>`, `HashSet<Vector2Int>` to avoid revisit loops, `GridManager.GetNeighbor4` for 4 neighbors, traversing `Road` cells, and returning `true` upon reaching another house with `IsConnected == true`).
-3. Create `Assets/2.Script/Core/GameManager.cs` listening to `RoadBuilder.OnRoadChanged`, iterating `HouseSpawner.SpawnedHouses`, setting `IsConnected = true` for newly connected houses, and if `HasSpawnedSuccessor == false`, setting it to `true` and calling `HouseSpawner.SpawnHouseNear` to spawn the next house.
-4. Attach `Pathfinder` and `GameManager` to scene `Assets/1.Scenes/Propotype.unity` to test the full Phase 3 loop (connecting House 1 and House 2 spawns House 3, connecting House 3 spawns House 4).
+Guide the user through the next phase (guide thinking only, do not write ready-made code for the user):
+1. Primary roadmap next step is Phase 4 (Vehicle Traffic):
+   - Start by designing `PathFinder.FindPath(House startHouse, House targetHouse)` using BFS with a parent-tracking `Dictionary<Vector2Int, Vector2Int>` traversing only `CellType.Road` cells (with `House` as start and end points only).
+   - Build `Vehicle` movement converting grid coordinates to 3D waypoints with right-hand lane offset (`Vector3.Cross(Vector3.up, dir).normalized * laneOffset`).
+   - Build `TrafficManager` subscribing to `RoadBuilder.OnRoadRemoved` and a house-connected event on `GameController` (enabling and naming the commented `Action<House>` event clearly for Phase 4).
+2. Alternative immediate step (if the user prefers finishing `Assets/2.Script/Manager/CameraController.cs` first since the stub was just created):
+   - Implement top-down camera pan and zoom using the New Input System (`UnityEngine.InputSystem`, e.g., `Keyboard.current` / `Mouse.current`).

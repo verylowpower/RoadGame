@@ -6,7 +6,7 @@ public class HouseSpawner : MonoBehaviour
     public IReadOnlyList<House> SpawnedHouses => spawnedHouse;
     [SerializeField] private GridManager gridManager;
     [SerializeField] private House housePrefab;
-    private List<House> spawnedHouse = new();
+    private readonly List<House> spawnedHouse = new();
 
     [SerializeField] private int minSpawnRadius = 3;
     [SerializeField] private int maxSpawnRadius = 7;

@@ -18,14 +18,15 @@ Platform notes:
 
 ## 2. Folder and Script Structure (`Assets/2.Script/`)
 
-- `Core/GameManager.cs`: Coordinates the game flow, listens to road-connection events to trigger house spawning and vehicle activation.
+- `Manager/GameController.cs`: Coordinates the game flow, listens to road-connection events to trigger house spawning and vehicle activation.
+- `Manager/CameraController.cs`: Top-down camera pan and zoom controller (stub created, implementation planned for Phase 5).
 - `Grid/GridManager.cs`: Manages grid cells, converts `WorldToGrid` and `GridToWorld`, checks empty cells.
 - `Grid/CellData.cs`: Stores the state of one cell (`Empty`, `House`, `Road`) and references to `House` or `RoadTile`.
 - `House/House.cs`: Represents a house, storing `GridPos`, `IsConnected`, `HasSpawnedSuccessor`.
 - `House/HouseSpawner.cs`: Finds a valid cell within `minRadius` to `maxRadius` and spawns new houses.
 - `Road/RoadBuilder.cs`: Reads mouse input (New Input System), raycasts onto the `y = 0` plane to place or remove roads.
 - `Road/RoadTile.cs`: Updates road tile shape and rotation based on its 4 neighbor cells (Bitmask).
-- `Traffic/Pathfinder.cs`: Runs BFS to check connectivity and find the shortest path for vehicles.
+- `Traffic/PathFinder.cs`: Runs BFS to check connectivity and find the shortest path for vehicles.
 - `Traffic/TrafficManager.cs`: Manages the vehicle list and assigns routes for vehicles to travel between connected houses.
 - `Traffic/Vehicle.cs`: Moves smoothly along a list of waypoints, rotates the vehicle forward direction, and handles road removal.
 
@@ -72,7 +73,7 @@ Tasks:
 Phase 2 exit criteria:
 - Pressing Play always spawns 2 non-overlapping houses within the configured distance range.
 
-### Phase 3: Road Building and Connectivity Detection (`RoadBuilder`, `RoadTile`, `Pathfinder`) - In Progress (Stage 3.1 completed)
+### Phase 3: Road Building and Connectivity Detection (`RoadBuilder`, `RoadTile`, `PathFinder`, `GameController`) - Completed
 Goal: Drag the mouse to place roads, automatically detect when a new house is connected, and spawn another house.
 
 Tasks:
@@ -84,23 +85,20 @@ Tasks:
    - Assign 4 directional weights: North = 1, East = 2, South = 4, West = 8.
    - Sum weights of directions that have a `Road` or `House`.
    - Use the value from 0 to 15 to choose mesh and rotation (dead-end, straight, corner, T-junction, crossroad).
-3. Connectivity check in `Pathfinder` (Stage 3.2 - Next):
+3. Connectivity check in `PathFinder` (Stage 3.2 - Completed):
    - Whenever a road is placed or removed, `RoadBuilder` invokes `OnRoadChanged` (and `OnRoadRemoved` is already prepared for Phase 4).
-   - Run BFS from houses with `IsConnected` equal to `false`, traversing `Road` and `House` cells.
-   - If it reaches at least 1 already-connected house:
-     - Set `IsConnected` to `true`.
-     - If `HasSpawnedSuccessor` is `false`, set it to `true` and trigger `OnNewHouseConnected(house)`.
-4. Close the expansion loop (Stage 3.3 - Pending):
-   - `GameManager` listens to `OnNewHouseConnected` and calls `HouseSpawner.SpawnHouseNear(house.GridPos)` to spawn the next house.
+   - `PathFinder.BFSCheck(House startHouse)` runs BFS from an unconnected house, traversing `Road` cells only to detect connection to at least 1 already-connected `House`.
+4. Close the expansion loop in `GameController` (Stage 3.3 - Completed):
+   - `GameController` listens to `RoadBuilder.OnRoadChanged`, runs a two-pass check using `PathFinder.BFSCheck`, sets `IsConnected = true`, checks/sets `HasSpawnedSuccessor`, and calls `HouseSpawner.SpawnHouseNear(house.GridPos)` to spawn the next house.
 
 Phase 3 exit criteria:
 - Dragging a road connecting House 1 and House 2 logs `Connected` and spawns House 3 automatically. Connecting House 3 spawns House 4.
 
-### Phase 4: Vehicle Traffic (`Pathfinder`, `TrafficManager`, `Vehicle`)
+### Phase 4: Vehicle Traffic (`PathFinder`, `TrafficManager`, `Vehicle`)
 Goal: When 2 or more houses are connected, vehicles travel back and forth smoothly.
 
 Tasks:
-1. Pathfinding in `Pathfinder.FindPath`:
+1. Pathfinding in `PathFinder.FindPath`:
    - Use BFS (or A*) from `startHouse.GridPos` to `targetHouse.GridPos`.
    - Return the list of `Vector2Int` cells along the path.
    - Only traverse `Road` cells; `House` cells are only the start and end points so vehicles do not drive through intermediate houses.
@@ -132,4 +130,4 @@ To be done after Phases 1-4 run stably:
 1. Vehicles driving through houses: In `FindPath`, only traverse `Road` cells, and accept `House` cells only at the start and destination.
 2. Soft-lock with no room for roads: Always keep `minDistanceBetweenHouses` at 2 or higher.
 3. Input System error: The project uses the New Input System, so use `UnityEngine.InputSystem` (`Mouse.current` or `InputSystem_Actions`) instead of legacy `Input.GetMouseButton`.
-4. Separate logic from presentation: Keep `GridManager` and `Pathfinder` on pure `Vector2Int` data so 3D models and rules can be changed easily later.
+4. Separate logic from presentation: Keep `GridManager` and `PathFinder` on pure `Vector2Int` data so 3D models and rules can be changed easily later.
