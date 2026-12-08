@@ -22,7 +22,6 @@ public class PathFinder : MonoBehaviour
         cellToSearch.Enqueue(startHouse.GridPos);
         cellVisited.Add(startHouse.GridPos);
 
-
         while (cellToSearch.Count > 0)
         {
             Vector2Int curPos = cellToSearch.Dequeue();
@@ -46,8 +45,6 @@ public class PathFinder : MonoBehaviour
                     nearCell.house.IsConnected)
                         return true;
                 }
-
-
             }
         }
         return false;
