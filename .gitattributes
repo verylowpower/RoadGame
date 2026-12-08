@@ -169,3 +169,8 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Pipeline scripts and CI workflows
+*.sh                    text eol=lf
+*.yml                   text eol=lf
+*.yaml                  text eol=lf
