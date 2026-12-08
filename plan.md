@@ -16,6 +16,8 @@ Platform notes:
    - Randomly spawn a new house within a valid range.
 6. Repeat from step 3.
 
+Connection and road rules: All 4 directions of each house can connect (up to 4 houses per house, removing the 1-1 limit so players freely choose connections). Roads can branch from existing roads and intersect/overlap into junctions and crossroads.
+
 ## 2. Folder and Script Structure (`Assets/2.Script/`)
 
 - `Manager/GameController.cs`: Coordinates the game flow, listens to road-connection events to trigger house spawning and vehicle activation.
@@ -94,6 +96,16 @@ Tasks:
 Phase 3 exit criteria:
 - Dragging a road connecting House 1 and House 2 logs `Connected` and spawns House 3 automatically. Connecting House 3 spawns House 4.
 
+### Phase 3.5: Free Multi-Direction Connections and Branching Roads (Next Priority)
+Goal: Remove the 1-1 connection limit and support branching/intersecting roads cleanly before building traffic.
+
+Tasks:
+1. Remove 1-1 connection limit:
+   - Allow all 4 cardinal sides of a house to connect (up to 4 connected houses per house).
+   - Let players freely choose connections between houses instead of only linking the latest house to the next house.
+2. Branching and intersecting roads:
+   - Support branching new roads off existing roads and crossing/overlapping roads to form T-junctions and 4-way crossroads cleanly across `RoadBuilder` and `PathFinder`.
+
 ### Phase 4: Vehicle Traffic (`PathFinder`, `TrafficManager`, `Vehicle`)
 Goal: When 2 or more houses are connected, vehicles travel back and forth smoothly.
 
@@ -113,17 +125,31 @@ Tasks:
    - When 2 or more houses are `Connected`, spawn corresponding vehicles (e.g. add 1 vehicle per newly connected house).
    - When a vehicle arrives at House B, randomly pick another reachable house from B, compute a new path, and continue driving.
    - Handle road removal: listen to `OnRoadRemoved(pos)`. If the removed cell is in a vehicle's remaining path, recompute a path from its current cell; if no path remains, despawn the vehicle.
+   - Enforce the house connection limit: each house can connect to up to 4 other houses (instead of being limited to 1).
 
 Phase 4 exit criteria:
 - Connecting House 1 and House 2 results in vehicles driving back and forth continuously. Connecting House 3 lets vehicles drive to House 3. Removing a road mid-trip causes no errors or stuck vehicles.
 
-### Phase 5: Polish
-To be done after Phases 1-4 run stably:
+### Phase 5: Polish and QoL (Quality of Life)
+To be done after Phases 1-4 run stably (or as standalone QoL improvements):
+
+QoL:
+- Undo functionality (to be added and detailed later).
+- Camera improvements (to be added and detailed later).
+
+Polish and Optimization:
 - Road auto-tiling in `RoadTile` using 4-bit Bitmask (North = 1, East = 2, South = 4, West = 8).
-- Top-Down Camera: Pan with WASD or middle-mouse drag, zoom with scroll wheel.
 - Visual feedback: Scale animation when a new house spawns, indicator for unconnected houses.
 - Optimization: Object Pooling for `Vehicle` as the city grows.
 - Advanced traffic (optional): Forward raycast in front of each vehicle so following cars slow down or wait for cars ahead.
+
+### Phase 6: House Types, Needs, and Overhead Dialog (Planned Later)
+Goal: Communicate to players which houses should be connected once free multi-direction connections are allowed.
+
+Planned systems (to be detailed and implemented later):
+- House type / category system (multiple distinct house types).
+- House need / demand system (each house has specific needs indicating what it wants to connect to).
+- Overhead dialog system above each house showing each house's needs to guide the player.
 
 ## 4. Common Pitfalls to Avoid
 

@@ -5,8 +5,9 @@
 - User writes all code independently: AI acts as planner, concept explainer, bug reviewer, and helper on request. Never modify or write gameplay code directly unless explicitly asked by the user.
 - Do not suggest ready-made code: Never write sample code snippets or solution code for gameplay tasks. Only provide direction, problem analysis, and algorithmic thinking so the user can write the code themselves.
 - Documentation and response formatting: Avoid special decorative characters (do not use markdown tables, mermaid diagrams, emojis, or decorative symbols).
-- Bilingual documentation sync: Maintain both English (`*.md`) and Vietnamese (`*.vi.md`) versions for project documents (`README`, `plan`, `handover`, `Agents`). Whenever editing documentation, always update both the English and Vietnamese files.
-- Git commit rule for documentation: When committing to Git, commit only the English `*.md` files. Keep all Vietnamese `*.vi.md` files local and ignored in `.gitignore`.
+- Bilingual documentation sync: Maintain both English (`*.md`) and Vietnamese (`*.vi.md`) versions for project documents (`README`, `plan`, `handover`, `Agents`, `GDD`, `GIT_WORKFLOW`, `LEARNING_LOG`). Whenever editing documentation, always update both the English and Vietnamese files.
+- Git commit rule for documentation: When committing to Git, commit only the English `*.md` files. Keep all Vietnamese `*.vi.md` files local and ignored in `.gitignore`. Keep `note.md` completely local as an untracked file (never commit it and never add it to `.gitignore`).
+- Coding-thinking pipeline: Follow the workspace skill `code-thinking-coach` (`.agents/skills/code-thinking-coach/SKILL.md`)—ask for the user's own idea or design first, apply the 3-tier Hint Ladder without writing gameplay code answers, and update `LEARNING_LOG.md` and `LEARNING_LOG.vi.md` when completing a feature.
 
 ## 2. Project Technical Constraints (from plan.md and handover.md)
 
