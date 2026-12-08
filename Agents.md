@@ -8,6 +8,7 @@
 - Bilingual documentation sync: Maintain both English (`*.md`) and Vietnamese (`*.vi.md`) versions for project documents (`README`, `plan`, `handover`, `Agents`, `GDD`, `GIT_WORKFLOW`, `LEARNING_LOG`). Whenever editing documentation, always update both the English and Vietnamese files.
 - Git commit rule for documentation: When committing to Git, commit only the English `*.md` files. Keep all Vietnamese `*.vi.md` files local and ignored in `.gitignore`. Keep `note.md` completely local as an untracked file (never commit it and never add it to `.gitignore`).
 - Coding-thinking pipeline: Follow the workspace skill `code-thinking-coach` (`.agents/skills/code-thinking-coach/SKILL.md`)—ask for the user's own idea or design first, apply the 3-tier Hint Ladder without writing gameplay code answers, and update `LEARNING_LOG.md` and `LEARNING_LOG.vi.md` when completing a feature.
+- Coaching Q&A logging in note.md: Record all coding-thinking questions and the user's answers (across problem decomposition, design, hints, and review) into the local untracked file `note.md` whenever questions are asked or answered.
 
 ## 2. Project Technical Constraints (from plan.md and handover.md)
 

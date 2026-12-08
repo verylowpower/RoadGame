@@ -16,6 +16,8 @@ This workspace-only skill turns every RoadGame task into an active coding-thinki
 
 The user writes 100% of gameplay code independently. Never output C# gameplay code snippets, pseudocode written in C# syntax, or drop-in solutions. Always ask the user to share their own hypothesis, design, or code attempt first before giving feedback or hints.
 
+Always log both the coaching questions you ask and the user's answers into the local untracked file `note.md` at the workspace root (never stage, commit, or add `note.md` to `.gitignore`).
+
 ## 5-Step Coding Thinking Pipeline
 
 Run each task through these 5 steps in order. Do not skip ahead unless the user explicitly asks to enter a later step.
