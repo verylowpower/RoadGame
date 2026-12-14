@@ -96,7 +96,7 @@ Tasks:
 Phase 3 exit criteria:
 - Dragging a road connecting House 1 and House 2 logs `Connected` and spawns House 3 automatically. Connecting House 3 spawns House 4.
 
-### Phase 3.5: Free Multi-Direction Connections and Branching Roads (Next Priority)
+### Phase 3.5: Free Multi-Direction Connections and Branching Roads (Implemented and reviewed; not fully verified in Unity)
 Goal: Remove the 1-1 connection limit and support branching/intersecting roads cleanly before building traffic.
 
 Tasks:
@@ -105,6 +105,11 @@ Tasks:
    - Let players freely choose connections between houses instead of only linking the latest house to the next house.
 2. Branching and intersecting roads:
    - Support branching new roads off existing roads and crossing/overlapping roads to form T-junctions and 4-way crossroads cleanly across `RoadBuilder` and `PathFinder`.
+3. Per-face connection tracking:
+   - Store which cardinal faces touch a road in `House.HouseDirect` as a 4-bit `HouseDirection` bitmask, refreshed by `GameController` from `GridManager.GetNeighbor4` whenever the road network changes.
+4. Disconnect detection:
+   - Re-check houses that were already connected as well as unconnected ones; treat a connected house as disconnected when its 4-face bitmask is `Empty` or when BFS finds no path to another connected house, then set `IsConnected` back to false and raise `HaveDisconnectHouse(Vector2Int)` for future Camera/UI listeners, while leaving `HasSpawnedSuccessor` untouched. Losing only one of two links does not count as a disconnect; the house must lose every path to another connected house.
+   - A house counts as connected when a road-only BFS path reaches any other house (`PathFinder.BFSCheck` no longer requires the target to be `IsConnected`). This replaces the earlier target-must-be-connected rule, which blocked full reconnection and delayed connection by one event between two fresh houses. The origin house at `(0, 0)` is not exempt, and a cluster connected only to itself still counts as connected.
 
 ### Phase 4: Vehicle Traffic (`PathFinder`, `TrafficManager`, `Vehicle`)
 Goal: When 2 or more houses are connected, vehicles travel back and forth smoothly.

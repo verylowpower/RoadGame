@@ -41,8 +41,7 @@ public class PathFinder : MonoBehaviour
                 else if (nearCell.type == CellType.House)
                 {
                     if (nearCell.house != null &&
-                    nearCell.house != startHouse &&
-                    nearCell.house.IsConnected)
+                    nearCell.house != startHouse)
                         return true;
                 }
             }

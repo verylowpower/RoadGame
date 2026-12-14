@@ -79,9 +79,9 @@ Pre-Code Thinking Sheet:
 - Manual Unity Test Cases: [TBD]
 
 Learning Retrospective (fill after completion):
-- Date and Task / Phase: [TBD]
-- What I Designed and Implemented: [TBD]
-- Core Programming / Unity Concept Mastered: [TBD]
-- Thinking Mistake or Bug Encountered and Prevention Rule: [TBD]
+- Date and Task / Phase: 2026-12-14 - Phase 3.5 (implemented and reviewed; not fully verified in Unity)
+- What I Designed and Implemented: Two-pass `GameController.RoadCheck()` (pass 1 measures every house; passes 2a and 2b write connect and disconnect state), `PathFinder.BFSCheck` without the target `IsConnected == true` condition, and the 4-face `HouseDirection` bitmask refreshed per house. Implementation was delegated to `roadgame-implementer` under an approved plan.
+- Core Programming / Unity Concept Mastered: (1) A predicate that reads state the same pass is about to change makes the result depend on measurement order. Removing the target-state condition from `BFSCheck` made the write of `IsConnected = false` safe, and let a fully disconnected map reconnect; the old condition had also caused a one-event lag when two fresh houses joined each other. (2) Splitting measurement from writing removed both the collection-modified-during-iteration exception and the hidden dependency on flags the write pass was about to change.
+- Thinking Mistake or Bug Encountered and Prevention Rule: (3) A drag that skips a cell leaves a road that looks attached but is not 4-connected, and the missing mouse-release feedback makes this look like a logic bug. Prevention rule: when a connection seems not to register, count the houses and check 4-connectivity before blaming the connectivity code.
 - Self-Rated Confidence (1 to 5): [TBD]
-- Keywords to Review: [TBD]
+- Keywords to Review: two-pass measure then write, collection modified during foreach, BFS state predicate, 4-connectivity, drag gap, HouseDirection bitmask

@@ -1,6 +1,5 @@
 using UnityEngine;
 using System;
-using System.Reflection;
 
 public class House : MonoBehaviour
 {

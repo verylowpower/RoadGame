@@ -45,10 +45,12 @@ Status: Working template (pre-filled with current mechanics and technical plan; 
 - Road auto-tiling in `RoadTile` using 4-bit Bitmask (`North = 1`, `East = 2`, `South = 4`, `West = 8`) is planned for Phase 5.
 
 ### Connectivity and Pathfinding (`PathFinder`, `GameController`)
-- `PathFinder.BFSCheck(House startHouse)` traverses `CellType.Road` cells only and returns `true` when reaching another `House` with `IsConnected == true`.
+- `PathFinder.BFSCheck` returns `true` when a road-only path reaches any other `House`, so a mutually connected but isolated house pair is not treated as connected and does not spawn a successor (Phase 3.5 decision; the target no longer needs `IsConnected == true`).
 - Intermediate `House` cells are never traversed so paths and vehicles do not cut through other houses.
 - Shortest-path `PathFinder.FindPath` for vehicle routing is planned in Phase 4.
 - Connection limit per house: Each house is not limited to connecting with only 1 other house; it can connect to up to 4 other houses.
+- Each house tracks which cardinal faces touch a road through the 4-bit `HouseDirection` bitmask (`HouseDirect`), refreshed from `GridManager.GetNeighbor4`, so one house can hold up to 4 road branches (Phase 3.5, implemented and reviewed).
+- When a previously connected house loses all connections, `GameController` publishes `public event Action<Vector2Int> HaveDisconnectHouse` with the house grid position so future Camera/UI listeners can react without coupling pathfinding logic to presentation (Phase 3.5, implemented and reviewed). Disconnect detection uses the 4-face bitmask as a fast guard (an `Empty` bitmask means certainly disconnected) and a BFS reachability check as the real measurement, so a dead-end road that keeps a face set is still caught. `RoadCheck` measures every house first and writes state in a second pass.
 
 ### Vehicle Traffic (`Vehicle`, `TrafficManager` - Planned in Phase 4)
 - Spawn vehicles when 2 or more houses are connected.
@@ -111,7 +113,7 @@ Status: Working template (pre-filled with current mechanics and technical plan; 
   - Phase 1 (Grid Foundation): Completed.
   - Phase 2 (House Spawning and Range Rules): Completed.
   - Phase 3 (Road Building and Connectivity Detection): Completed.
-  - Phase 3.5 (4-Way Connections and Branching/Intersecting Roads): Pending (Next Priority).
+  - Phase 3.5 (4-Way Connections and Branching/Intersecting Roads): Implemented and reviewed; not fully verified in Unity (in-game connection and disconnection verified; junction, multi-house, and dead-end cases still open).
   - Phase 4 (Vehicle Traffic): Pending.
   - Phase 5 (Polish and QoL): Pending.
   - Phase 6 (House Types, Needs, and Overhead Dialog System): Pending (Later).
