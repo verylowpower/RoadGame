@@ -1,6 +1,14 @@
 # RoadGame Structured Code Review Checklist
 
-Use this checklist during Step 4 (Self-Test and Structured Review) and when prompting the user before they write code. Never include C# solution snippets when reporting findings; frame gaps as observations, risks, and guiding questions.
+Use this checklist during Step 4 (Self-Test and Structured Review), when the developer approves a plan, and when `roadgame-reviewer` reviews an agent diff. Never rewrite the file being reviewed and never dump a full replacement method; frame gaps as observations, concrete breaking scenarios, risks, and directional pointers so the developer can adjudicate.
+
+## 0. Agent Workflow Checks
+
+- Plan traceability: Does every changed file appear in the approved plan, and does every plan step have a corresponding change?
+- Boundary respect: Did the run stay inside `Assets/2.Script/`, avoid `.meta`, scenes, prefabs, assets, docs, and `note.md`, and avoid adding packages or new folders?
+- Public surface: Are public members, event names, and serialized fields that prefabs or other scripts reference unchanged, or explicitly approved in the plan?
+- Debug residue: Are temporary `Debug.Log` calls, commented-out experiments, and unused usings removed?
+- Verification honesty: Which plan scenarios are still untested in Unity, and does the report say so instead of implying they passed?
 
 ## 1. Logic and Edge Cases
 
