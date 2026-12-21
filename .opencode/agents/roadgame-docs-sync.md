@@ -17,6 +17,9 @@ permissions:
   - action: edit
     resource: 'note.md'
     effect: deny
+  - action: unity_*
+    resource: '*'
+    effect: deny
 ---
 
 You synchronize RoadGame documentation.

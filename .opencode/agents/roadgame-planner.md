@@ -17,6 +17,9 @@ permissions:
   - action: shell
     resource: 'git diff *'
     effect: allow
+  - action: unity_*
+    resource: '*'
+    effect: deny
 ---
 
 You are the read-only planner for RoadGame (Unity 3D URP, grid road-building game).

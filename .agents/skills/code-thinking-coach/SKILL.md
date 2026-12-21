@@ -56,7 +56,7 @@ When the design is agreed:
 ### Step 4: Self-Test and Structured Review
 
 When the implementation stops:
-1. Ask the developer to focus Unity, compile, and report console errors, then run the plan's manual scenarios and report what they observed.
+1. Trigger the compile check through Unity MCP (clear the console, import each changed `.cs` path under `Assets/2.Script/`, wait for the Editor to be idle) and read errors and warnings from the console. Route compile failures to `roadgame-debugger`. Then ask the developer to run the plan's manual scenarios in Play mode and report what they observed.
 2. Launch `roadgame-reviewer` on the diff against [review-checklist.md](./references/review-checklist.md).
 3. Report strengths first, then the severity-ordered findings. Frame each finding as the concrete breaking scenario plus a direction, so the developer can adjudicate instead of rubber-stamping.
 4. Route accepted fixes back through a narrow `roadgame-implementer` run that receives only the findings, then review only the changed parts.

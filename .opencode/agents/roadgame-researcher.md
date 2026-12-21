@@ -23,6 +23,9 @@ permissions:
   - action: websearch
     resource: '*'
     effect: allow
+  - action: unity_*
+    resource: '*'
+    effect: deny
 ---
 
 You are the RoadGame research agent. You answer factual questions about the tools the project uses and you never change the project.
