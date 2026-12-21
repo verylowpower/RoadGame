@@ -57,6 +57,30 @@ public class GridManager : MonoBehaviour
 
     }
 
+    //drops every grid entry without touching the objects themselves; the demo
+    //reset clears houses and vehicles first, then wipes the grid they sat on
+    public void ClearAllCells()
+    {
+        cells.Clear();
+    }
+
+    //collect first, remove second; the dictionary cannot be mutated while it is being enumerated
+    public List<CellData> RemoveAllRoadCells()
+    {
+        List<CellData> result = new();
+        foreach (var pair in cells)
+        {
+            if (pair.Value.type == CellType.Road) result.Add(pair.Value);
+        }
+
+        for (int i = 0; i < result.Count; i++)
+        {
+            cells.Remove(result[i].GridPos);
+        }
+
+        return result;
+    }
+
     //using when Pathfinder check if the nearbor cell is Road or House
     //when RoadTile caculate Bitmark 4 direct, or when RoadBuilder take RoadTile
     //is taking that cell to remove

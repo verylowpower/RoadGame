@@ -1,0 +1,515 @@
+{
+    "version": 1,
+    "entries": [
+        {
+            "name": "Building_1",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_1",
+            "boundsSize": {
+                "x": 6.486331462860107,
+                "y": 12.666667938232422,
+                "z": 6.486331939697266
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 5.833333969116211,
+                "z": -3.5762786865234375e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_10",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_10",
+            "boundsSize": {
+                "x": 9.008508682250977,
+                "y": 15.5,
+                "z": 6.182064056396484
+            },
+            "boundsCenter": {
+                "x": -4.76837158203125e-7,
+                "y": 7.25,
+                "z": 0.08677709102630615
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_11",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_11",
+            "boundsSize": {
+                "x": 15.336573600769043,
+                "y": 16.444887161254883,
+                "z": 7.468242645263672
+            },
+            "boundsCenter": {
+                "x": 0.0805201530456543,
+                "y": 7.1222686767578125,
+                "z": 0.20239603519439697
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_12",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_12",
+            "boundsSize": {
+                "x": 9.170923233032227,
+                "y": 17.437942504882813,
+                "z": 5.666667461395264
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 6.749314308166504,
+                "z": -4.76837158203125e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_13",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_13",
+            "boundsSize": {
+                "x": 6.0107526779174805,
+                "y": 8.266666412353516,
+                "z": 4.004255294799805
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 3.1333327293395996,
+                "z": -1.1920928955078125e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_14",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_14",
+            "boundsSize": {
+                "x": 5.166664123535156,
+                "y": 13.699999809265137,
+                "z": 6.666666030883789
+            },
+            "boundsCenter": {
+                "x": 8.344650268554688e-7,
+                "y": 4.849999904632568,
+                "z": -5.960464477539063e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_15",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_15",
+            "boundsSize": {
+                "x": 10.837587356567383,
+                "y": 14.33831787109375,
+                "z": 8.65595817565918
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 5.030841827392578,
+                "z": -2.384185791015625e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_16",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_16",
+            "boundsSize": {
+                "x": 4.508508682250977,
+                "y": 16.968286514282227,
+                "z": 4.00160551071167
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 7.026152610778809,
+                "z": -2.384185791015625e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_17",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_17",
+            "boundsSize": {
+                "x": 4.833335876464844,
+                "y": 16.666667938232422,
+                "z": 4.33333683013916
+            },
+            "boundsCenter": {
+                "x": 1.1920928955078125e-7,
+                "y": 6.791324138641357,
+                "z": -7.152557373046875e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_18",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_18",
+            "boundsSize": {
+                "x": 7.814529895782471,
+                "y": 13.000000953674316,
+                "z": 4.813943862915039
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 5.999999523162842,
+                "z": -3.5762786865234375e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_19",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_19",
+            "boundsSize": {
+                "x": 6.004772663116455,
+                "y": 8.766666412353516,
+                "z": 6.003005027770996
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 2.8833322525024414,
+                "z": 0.0
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_2",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_2",
+            "boundsSize": {
+                "x": 6.008508682250977,
+                "y": 17.621322631835938,
+                "z": 7.304455757141113
+            },
+            "boundsCenter": {
+                "x": 0.0000011920928955078125,
+                "y": 8.310659408569336,
+                "z": 0.6479730606079102
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_20",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_20",
+            "boundsSize": {
+                "x": 4.83333683013916,
+                "y": 10.666666984558105,
+                "z": 4.83333683013916
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 3.8333334922790527,
+                "z": -3.5762786865234375e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_21",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_21",
+            "boundsSize": {
+                "x": 6.0096211433410645,
+                "y": 8.992982864379883,
+                "z": 5.050002098083496
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 2.996490240097046,
+                "z": 0.06307172775268555
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_22",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_22",
+            "boundsSize": {
+                "x": 9.008506774902344,
+                "y": 14.65841293334961,
+                "z": 6.008510112762451
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 5.329204559326172,
+                "z": -2.384185791015625e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_23",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_23",
+            "boundsSize": {
+                "x": 9.658653259277344,
+                "y": 16.34471321105957,
+                "z": 7.53172492980957
+            },
+            "boundsCenter": {
+                "x": -0.03013896942138672,
+                "y": 7.172356128692627,
+                "z": -0.26586246490478516
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_24",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_24",
+            "boundsSize": {
+                "x": 6.017767906188965,
+                "y": 12.386362075805664,
+                "z": 4.455954074859619
+            },
+            "boundsCenter": {
+                "x": -0.14371347427368164,
+                "y": 5.093006134033203,
+                "z": 0.02202296257019043
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_25",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_25",
+            "boundsSize": {
+                "x": 5.166666030883789,
+                "y": 10.768081665039063,
+                "z": 6.66666316986084
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 3.8840408325195313,
+                "z": -4.76837158203125e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_26",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_26",
+            "boundsSize": {
+                "x": 5.1666669845581055,
+                "y": 7.699999809265137,
+                "z": 5.166664123535156
+            },
+            "boundsCenter": {
+                "x": 0.2707332372665405,
+                "y": 2.3499999046325684,
+                "z": -0.47175347805023193
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_27",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_27",
+            "boundsSize": {
+                "x": 16.630226135253906,
+                "y": 14.33333683013916,
+                "z": 12.504253387451172
+            },
+            "boundsCenter": {
+                "x": -0.10587406158447266,
+                "y": 5.166665554046631,
+                "z": 0.24787497520446777
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_28",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_28",
+            "boundsSize": {
+                "x": 10.847516059875488,
+                "y": 17.850004196166992,
+                "z": 7.3347883224487305
+            },
+            "boundsCenter": {
+                "x": -4.76837158203125e-7,
+                "y": 6.075000286102295,
+                "z": 1.1920928955078125e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_29",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_29",
+            "boundsSize": {
+                "x": 15.008508682250977,
+                "y": 13.772470474243164,
+                "z": 6.003485679626465
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 4.486235618591309,
+                "z": 0.49825847148895264
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_3",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_3",
+            "boundsSize": {
+                "x": 9.666667938232422,
+                "y": 9.921552658081055,
+                "z": 6.666667461395264
+            },
+            "boundsCenter": {
+                "x": -2.384185791015625e-7,
+                "y": 4.439223289489746,
+                "z": -2.384185791015625e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_30",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_30",
+            "boundsSize": {
+                "x": 12.933338165283203,
+                "y": 8.50000286102295,
+                "z": 13.966667175292969
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 2.25,
+                "z": -2.384185791015625e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_4",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_4",
+            "boundsSize": {
+                "x": 6.30850887298584,
+                "y": 14.428362846374512,
+                "z": 7.293174743652344
+            },
+            "boundsCenter": {
+                "x": 0.0000010728836059570313,
+                "y": 6.7141804695129395,
+                "z": 0.4923325777053833
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_5",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_5",
+            "boundsSize": {
+                "x": 4.833334445953369,
+                "y": 18.66666603088379,
+                "z": 4.848909378051758
+            },
+            "boundsCenter": {
+                "x": -2.384185791015625e-7,
+                "y": 8.833333015441895,
+                "z": 0.007786989212036133
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_6",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_6",
+            "boundsSize": {
+                "x": 8.166667938232422,
+                "y": 16.075838088989258,
+                "z": 6.406730651855469
+            },
+            "boundsCenter": {
+                "x": 0.0,
+                "y": 7.5379180908203125,
+                "z": -5.960464477539063e-7
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_7",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_7",
+            "boundsSize": {
+                "x": 7.508509635925293,
+                "y": 9.500000953674316,
+                "z": 5.472679138183594
+            },
+            "boundsCenter": {
+                "x": -3.5762786865234375e-7,
+                "y": 4.249999523162842,
+                "z": 0.48208487033843994
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_8",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_8",
+            "boundsSize": {
+                "x": 9.666666030883789,
+                "y": 9.768082618713379,
+                "z": 6.66666316986084
+            },
+            "boundsCenter": {
+                "x": -0.10000014305114746,
+                "y": 4.384040355682373,
+                "z": 0.000001430511474609375
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        },
+        {
+            "name": "Building_9",
+            "resourcePath": "Model/Bricktown/prefabs/Buildings/Building_9",
+            "boundsSize": {
+                "x": 4.615971565246582,
+                "y": 18.5,
+                "z": 6.004254341125488
+            },
+            "boundsCenter": {
+                "x": -0.03299069404602051,
+                "y": 8.75,
+                "z": -0.0021271705627441406
+            },
+            "scale": 0.20000000298023224,
+            "columns": 0,
+            "rows": 0
+        }
+    ]
+}

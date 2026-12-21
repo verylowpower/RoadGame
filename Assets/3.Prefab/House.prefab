@@ -125,3 +125,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a69de8a719e25e408e49ef362401a27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::House
+  spawnScaleSeconds: 0.3
+  unconnectedDarkness: 0.35
