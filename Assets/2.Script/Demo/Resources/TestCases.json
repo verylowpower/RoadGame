@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "testCases": [
+    {
+      "id": "T1",
+      "name": "T1 - Mot dau da noi san",
+      "description": "A(0,0) isConnected true san, B(2,0) false. Dat duong (1,0) tai 0s.",
+      "expect": "Chi B lat false sang true nen dung 1 xe sinh tai B, khong sinh them. Xe chay B ve A, toi A nhan dich moi la B va quay lai (hai dau van thong) nen chay khu hoi A-B lien tuc. Vehicles = 1, Console sach.",
+      "durationSeconds": 8.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": true, "hasSpawnedSuccessor": true },
+        { "x": 2, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [],
+      "actions": [
+        { "at": 0.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T2",
+      "name": "T2 - Noi them nha thu ba",
+      "description": "A(0,0), B(4,0), C(0,4). Noi A-B luc setup, noi A-C tai 1.5s.",
+      "expect": "Noi xong A-B: ca A va B cung lat false sang true nen co 2 xe. Tai 1.5s noi A-C: chi C lat nen them 1 xe, tong 3. Sau do khong tang nua. Console sach.",
+      "durationSeconds": 10.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 4, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 0, "y": 4, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 }
+      ],
+      "actions": [
+        {
+          "at": 1.5,
+          "action": "placeRoads",
+          "cells": [ { "x": 0, "y": 1 }, { "x": 0, "y": 2 }, { "x": 0, "y": 3 } ]
+        }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T3",
+      "name": "T3 - Hai xe nguoc chieu lech lan",
+      "description": "A(0,0), B(5,0), duong thang (1,0)..(4,0) dat san.",
+      "expect": "Ca A va B lat nen 2 xe, mot xe A-B va mot xe B-A. Khi gap nhau hai xe lech sang hai lan khac nhau (laneOffset 0.2), khong dung lai. Vehicles = 2, Console sach.",
+      "durationSeconds": 8.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 5, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 }
+      ],
+      "actions": [],
+      "nullReferences": []
+    },
+    {
+      "id": "T4",
+      "name": "T4 - Cat duong chinh, di duong vong",
+      "description": "A(0,0), B(6,0). Duong chinh (1,0)..(5,0) va duong vong hang y=1 (1,1)..(5,1). Cat (4,0) tai 1.2s, cat (5,1) tai 3.0s.",
+      "expect": "2 xe sinh khi noi xong duong chinh. Cat (4,0): xe tren duong chinh duoc tim lai lo trinh qua hang y=1, khong exception. Cat (5,1): mang bi tach doi, xe nao het duong thi do tai nha trong nua mang cua no. Vehicles giu 2, Console sach.",
+      "durationSeconds": 12.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 6, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 },
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 },
+        { "x": 5, "y": 1 }
+      ],
+      "actions": [
+        { "at": 1.2, "action": "removeRoads", "cells": [ { "x": 4, "y": 0 } ] },
+        { "at": 3.0, "action": "removeRoads", "cells": [ { "x": 5, "y": 1 } ] }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T5",
+      "name": "T5 - Cat hai dau, xe bi ket",
+      "description": "A(0,0), B(6,0), duong (1,0)..(5,0). Tai 0.9s cat (1,0) va (3,0).",
+      "expect": "Cat (1,0) khong anh huong xe A (da chay qua o do); xe B mat duong toi A nen quay dau ve B. Cat (3,0) lam xe A bi ket giua hai o vua cat, khong con duong toi nha nao nen bi huy. Con 1 xe do tai B. Khong NullReferenceException, Console sach.",
+      "durationSeconds": 8.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 6, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "actions": [
+        {
+          "at": 0.9,
+          "action": "removeRoads",
+          "cells": [ { "x": 1, "y": 0 }, { "x": 3, "y": 0 } ]
+        }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T6",
+      "name": "T6 - Xe chay het lo trinh cu roi do",
+      "description": "A(0,0) false, B(6,0) isConnected true. Duong (1,0)..(5,0) dat san; cat (1,0) tai 1.3s khi ca hai xe da chay qua o do.",
+      "expect": "Khi noi xong duong ca A va B deu lat false sang true nen sinh 2 xe, khong phai 1: co isConnected dat san cho B khong song qua luot RoadCheck dau tien. Cat (1,0) tai 1.3s: xe xuat phat tu B con o (1,0) trong lo trinh con lai nen bi huy (khong con nha nao toi duoc), xe xuat phat tu A da di qua o do nen chay het lo trinh toi B roi do. Phai thay Vehicles = 1, dung yen, Console sach.",
+      "durationSeconds": 8.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 6, "y": 0, "isConnected": true, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "actions": [
+        { "at": 1.3, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T7",
+      "name": "T7 - Noi lai duong, xe dang do chay lai",
+      "description": "Nhu T6, ban dau 2 xe. Cat (1,0) tai 1.3s, dat lai (1,0) tai 5.0s khi cac xe da do.",
+      "expect": "Ban dau 2 xe nhu T6. Cat (1,0) tai 1.3s: xe tu B bi huy, xe tu A chay het lo trinh toi B va do, nen con 1 xe dung yen. Tai 5.0s dat lai (1,0) thi ca A va B deu lat lai nen sinh them 2 xe (Vehicles = 3), dong thoi xe dang do tai B duoc danh thuc va chay tiep ve A. Console sach.",
+      "durationSeconds": 10.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 6, "y": 0, "isConnected": true, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "actions": [
+        { "at": 1.3, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 5.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T8",
+      "name": "T8 - Cat o cuoi khi xe con xa",
+      "description": "A(0,0) true, B(4,0) false. Duong (1,0)..(3,0); cat (3,0) tai 0.7s khi cac xe vua roi khoi nha.",
+      "expect": "Co isConnected true dat san cho A bi luot RoadCheck dau tien ha ve false, nen khi noi xong ca A va B cung lat va sinh 2 xe, khong phai 1. Cat (3,0) tai 0.7s: xe tu B da di qua (3,0) nen chay het lo trinh ve A roi do; xe tu A con (3,0) trong lo trinh nen duoc tim lai lo trinh ve A va cung do tai A. Phai thay Vehicles = 2 tai A, Console sach.",
+      "durationSeconds": 6.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": true, "hasSpawnedSuccessor": true },
+        { "x": 4, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 }
+      ],
+      "actions": [
+        { "at": 0.7, "action": "removeRoads", "cells": [ { "x": 3, "y": 0 } ] }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T9",
+      "name": "T9 - Nha giua chan duong",
+      "description": "A(0,0), B(2,0), C(4,0). Chi dat (1,0) va (3,0).",
+      "expect": "Ca ba nha deu lat nen co 3 xe, nhung o nha B la vat can: chi co duong A-B va B-C, khong xe nao di xuyen qua o nha B. Vehicles = 3, Console sach.",
+      "durationSeconds": 8.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 2, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 4, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 3, "y": 0 }
+      ],
+      "actions": [],
+      "nullReferences": []
+    },
+    {
+      "id": "T10",
+      "name": "T10 - Dap duong lap lai",
+      "description": "A(0,0), B(2,0). Dat va xoa (1,0) 5 lan, moi lan cach 1.5s.",
+      "expect": "Moi lan dat (1,0) ca A va B cung lat false sang true nen sinh 2 xe; moi lan xoa, ca hai xe con (1,0) trong lo trinh con lai nen bi huy vi khong con nha nao toi duoc. So xe dao dong 2 roi ve 0 moi chu ky va khong tich luy, Console sach.",
+      "durationSeconds": 15.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 2, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [],
+      "actions": [
+        { "at": 0.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 1.5, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 3.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 4.5, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 6.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 7.5, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 9.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 10.5, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 12.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] },
+        { "at": 13.5, "action": "removeRoads", "cells": [ { "x": 1, "y": 0 } ] }
+      ],
+      "nullReferences": []
+    },
+    {
+      "id": "T11",
+      "name": "T11 - Ba nha nhieu xe",
+      "description": "A(0,0), B(4,0), C(2,4). Noi A-B va A-C dat san.",
+      "expect": "3 xe, moi nha lat mot lan. Cac xe chay qua lai giua ba nha, co the chong hinh - da biet truoc. Khong exception, Console sach.",
+      "durationSeconds": 10.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 4, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 2, "y": 4, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 1, "y": 2 },
+        { "x": 1, "y": 3 },
+        { "x": 2, "y": 3 }
+      ],
+      "actions": [],
+      "nullReferences": []
+    },
+    {
+      "id": "T12",
+      "name": "T12 - Thieu vehiclePrefab",
+      "description": "A(0,0), B(2,0). Dat (1,0) tai 0s. trafficManager.vehiclePrefab bi dat null.",
+      "expect": "Nha van ket noi nhung khong co xe nao duoc sinh (SpawnVehicleFor thoat som khi prefab null). Vehicles = 0, khong NullReferenceException, Console sach.",
+      "durationSeconds": 6.0,
+      "houses": [
+        { "x": 0, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true },
+        { "x": 2, "y": 0, "isConnected": false, "hasSpawnedSuccessor": true }
+      ],
+      "roads": [],
+      "actions": [
+        { "at": 0.0, "action": "placeRoads", "cells": [ { "x": 1, "y": 0 } ] }
+      ],
+      "nullReferences": [ "trafficManager.vehiclePrefab" ]
+    }
+  ]
+}
