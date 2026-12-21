@@ -18,13 +18,15 @@ Documentation pairs at the workspace root: `README`, `plan`, `handover`, `Agents
 
 Agent infrastructure added this session:
 - `.opencode/opencode.json`: sets `roadgame-lead` as the project default agent.
-- `.opencode/agents/roadgame-lead.md`: primary orchestrator, five gates, delegates only to the project roster. May edit `note.md` only; shell limited to `git status`, `git diff`, `git log`.
-- `.opencode/agents/roadgame-planner.md`: read-only planner, cannot edit, cannot run shell except `git status` and `git diff`.
-- `.opencode/agents/roadgame-implementer.md`: may edit only `Assets/2.Script/`, explicitly denied `.meta` under that folder and everything else; shell limited to `git status` and `git diff`.
+- `.opencode/agents/roadgame-lead.md`: primary orchestrator, five gates, delegates only to the project roster. May edit `note.md` only; shell limited to `git status`, `git diff`, `git log`. Uses Unity MCP to read Editor state, import scripts under `Assets/2.Script/` for compilation, and read or clear the console; never edits assets or drives Play mode.
+- `.opencode/agents/roadgame-planner.md`: read-only planner, cannot edit, cannot run shell except `git status` and `git diff`; no Unity MCP.
+- `.opencode/agents/roadgame-implementer.md`: may edit only `Assets/2.Script/`, explicitly denied `.meta` under that folder and everything else; shell limited to `git status` and `git diff`; uses Unity MCP to import its changed scripts and read the console for the compile check.
 - `.opencode/agents/roadgame-reviewer.md`: read-only review against the structured checklist.
 - `.opencode/agents/roadgame-researcher.md`: read-only research on Unity, URP, Input System, package, and C# facts, restricted to official sources; no edit and no shell.
-- `.opencode/agents/roadgame-debugger.md`: states the root cause from console evidence, then applies one minimal fix inside `Assets/2.Script/`; never runs a .NET build against the Unity projects.
-- `.opencode/agents/roadgame-docs-sync.md`: may edit `*.md` only, denied `Assets/` and `note.md`.
+- `.opencode/agents/roadgame-debugger.md`: states the root cause from console evidence, then applies one minimal fix inside `Assets/2.Script/`; uses Unity MCP to compile and read the console after the fix; never runs a .NET build against the Unity projects.
+- `.opencode/agents/roadgame-docs-sync.md`: may edit `*.md` only, denied `Assets/` and `note.md`; no Unity MCP.
+- Unity MCP permissions (updated 2026-12-17): every RoadGame agent denies `unity_*` first; lead, implementer, and debugger allow `unity_Unity_ManageEditor`, `unity_Unity_ManageAsset`, `unity_Unity_ReadConsole`, `unity_Unity_GetConsoleLogs`; the reviewer allows only `ManageEditor` and the two console readers. No agent uses Unity MCP to edit assets, scenes, prefabs, `.meta`, tags, or layers, or to call Play, Pause, or Stop. The lead triggers the compile check itself and asks the user only at the Play mode checkpoint.
+- `.opencode/agents/roadgame-lookup.md`: fixed broken frontmatter (missing `---`) so it is a read-only subagent that denies `unity_*`.
 - `AGENT_WORKFLOW.md` / `AGENT_WORKFLOW.vi.md`: five gates (thinking, planning, approval, implement and review, close), prompt recipes, context and token optimization rules, guardrails, definition of done, fallback rules, anti-patterns.
 - `.agents/skills/code-thinking-coach/SKILL.md` updated: Steps 1 and 2 remain developer-owned thinking; Step 3 is planning plus delegated implementation; Step 4 review; Step 5 learning log. `references/review-checklist.md` gained a Section 0 for agent-run checks (plan traceability, boundary respect, public surface, debug residue, verification honesty).
 
@@ -44,8 +46,46 @@ Open items carried as known debt (`roadgame-reviewer` returned pass with fixes, 
 
 Verified by the user in Unity play mode: first connection spawns one successor; deleting the road disconnects and raises the event; reconnecting a house does not spawn twice for a house that already spawned. One report of "no new house on reconnect" was a drag that left a cell offset, so the road was not 4-connected to the house. `RoadBuilder` behaved as designed. The game still has no red feedback on mouse release, which stays a phase 5 item.
 
+Phase 4 (Vehicle Traffic) is complete. The user confirmed in Unity play mode that it runs correctly. The Demo test case feature is also complete. Both are uncommitted.
+
+Phase 4 code state:
+- `Assets/2.Script/Traffic/PathFinder.cs`: `FindPath(House, House)` and `FindPath(Vector2Int, House)` run BFS over `Road` cells only. A house is a start or end point only. Both return an empty list when the destination cannot be reached.
+- `Assets/2.Script/Traffic/Vehicle.cs` (new): moves with `MoveTowards` and `Slerp`, speed 2, lane offset 0.2 along `Cross(up, dir)`. `Init` places the vehicle at the center of its first cell. `CurrentCell` returns the cell the vehicle is heading toward while it moves. It raises `ReachedDestination`.
+- `Assets/2.Script/Traffic/TrafficManager.cs` (new): spawns exactly one vehicle for each house that becomes connected through `HaveConnectHouse`. It picks a random destination with `FindPath`, replans on `OnRoadRemoved` while a route still exists, destroys a vehicle when no route remains, and wakes idle vehicles on `OnRoadChanged`. It exposes `ClearVehicles()`.
+- `Assets/2.Script/Manager/GameController.cs`: new public event `Action<House> HaveConnectHouse`, raised after `IsConnected` is set and after the `HasSpawnedSuccessor` block.
+- `Assets/2.Script/Grid/GridManager.cs`: new hook `ClearAllCells()`.
+- `Assets/2.Script/House/HouseSpawner.cs`: new hook `ClearSpawnedHouses()`.
+- `Assets/2.Script/Demo/TestCaseDemo.cs` (new) and `Assets/2.Script/Demo/Resources/TestCases.json` (new): the test case runner. It bootstraps itself through `[RuntimeInitializeOnLoadMethod]` inside `#if UNITY_EDITOR || DEVELOPMENT_BUILD`. It draws an OnGUI HUD with buttons T1 to T12 and a Clear button. It reads the scenarios with `Resources.Load<TextAsset>`, resets the scene (vehicles, spawned houses, road tiles, all cells, then restores null references), builds the scene described in the JSON, and runs the actions by `Time.time`. It turns `RoadBuilder` off while a test runs. T12 uses reflection to set `nullReferences`.
+- `Assets/3.Prefab/Vehical.prefab` (created by the user) and `Assets/1.Scenes/Propotype.unity` (wiring changed by the user) are modified.
+
+Known debt from Phase 4 and the Demo, carried forward:
+1. The origin house at `(0, 0)` spawns no vehicle because it was already connected at start.
+2. Deleting a connection and reconnecting the house spawns another vehicle. This matches the chosen no-cap rule.
+3. When a vehicle reroutes, it can drive briefly over a cell that was just removed.
+4. Turning around at a house causes a lateral slide of about 0.4.
+5. `ClearSpawnedHouses` called alone does not clear `cells`.
+6. `ClearAllCells` raises no event.
+7. The demo bootstrap does not survive a scene load.
+8. The JSON file sits in `Resources`, so it enters release builds.
+9. OnGUI allocates strings every frame.
+
+Completed since Phase 4, all uncommitted and closed at their play-mode checkpoints:
+- Camera focus, pan, zoom, and rotate in `CameraController`: one focus slot where the last request wins, connection focus on the new house and the shortest path, spawn focus outside the viewport margin with the manual cooldown, middle-drag pan, wheel zoom, and rotation input. `HouseSpawner.HouseSpawned(House)` is the additive event raised after `spawnedHouse.Add(newHouse)`; do not re-add `using System;` in `HouseSpawner.cs`, because it makes `Random.Range` ambiguous (CS0104).
+- Clear-all-roads button in the demo HUD that keeps the houses: `GridManager.RemoveAllRoadCells()`, `RoadBuilder.ClearAllRoads()`, and the `Xoa duong (giu nha)` button in `TestCaseDemo`.
+- Visual feedback: red flash on an invalid road placement, unconnected tint, and spawn scale.
+- Multi-cell house footprints from `HouseDatabase.json` (`HouseModelDatabase`, `HouseFootprint`) and the Editor baker `BuildingDatabaseBaker`.
+- Vehicle hide-in-house and traffic jam rules in `TrafficManager` and `Vehicle`.
+- Container parents `Roads`, `Houses`, and `Vehicles` so the scene hierarchy stays readable.
+- Base under every house, including a 1-cell footprint (latest task, closed): `HouseSpawner` builds a base under every footprint cell, and the earlier multi-cell-only condition `HasMultiCellFootprint` was removed. Reviewer returned pass, compile is clean with 0 errors and 0 warnings, and the user accepted closing it at the play-mode checkpoint without detailed observations. Known debt: the fallback when no model or database exists leaves a cube placeholder that can sink into the base.
+
+Working tree state: heavily uncommitted. Phase 3.5, Phase 4, the Demo, and every task above sit together in the working tree with the shared files listed below.
+
+Next step: continue `plan.md`; next item: RoadTile auto-tiling with the 4-bit bitmask. See Section 5.
+
 Uncommitted and untracked items a fresh instance must not blindly stage:
 - Modified and intended: `Assets/1.Scenes/Propotype.unity`, `Assets/2.Script/House/House.cs`, `Assets/2.Script/Manager/GameController.cs`, `Assets/2.Script/Traffic/PathFinder.cs`, `Agents.md`, `GDD.md`, `README.md`, `plan.md`, `handover.md`, `.agents/skills/code-thinking-coach/SKILL.md`, `.agents/skills/code-thinking-coach/references/review-checklist.md`.
+- Modified and uncommitted for the camera and clear-roads tasks (AUTO run, not closed): `Assets/2.Script/Manager/CameraController.cs` (modified; its `.meta` is already tracked), `Assets/2.Script/House/HouseSpawner.cs`, `Assets/2.Script/Road/RoadBuilder.cs`, `Assets/2.Script/Grid/GridManager.cs`, `Assets/2.Script/Demo/TestCaseDemo.cs`, `Assets/1.Scenes/Propotype.unity` (CameraController wiring pending). `HouseSpawner.cs`, `GridManager.cs`, `TestCaseDemo.cs`, and `Propotype.unity` are shared with Phase 4 and the Demo, so do not split them by file.
+- Modified and uncommitted for Phase 4 and the Demo: `Assets/2.Script/Traffic/PathFinder.cs`, `Assets/2.Script/Traffic/Vehicle.cs` (new), `Assets/2.Script/Traffic/TrafficManager.cs` (new), `Assets/2.Script/Manager/GameController.cs`, `Assets/2.Script/Grid/GridManager.cs`, `Assets/2.Script/House/HouseSpawner.cs`, `Assets/2.Script/Demo/TestCaseDemo.cs` (new), `Assets/2.Script/Demo/Resources/TestCases.json` (new), `Assets/3.Prefab/Vehical.prefab`, `Assets/1.Scenes/Propotype.unity`, and the `.meta` files Unity generated for them. `GameController.cs`, `PathFinder.cs`, and `Propotype.unity` also hold Phase 3.5 changes, so Phase 3.5 and Phase 4 cannot be split by file.
 - `Packages/manifest.json` and `Packages/packages-lock.json` gained `com.unity.ai.assistant` `2.23.0-pre.1` plus its dependencies. This is a user-side change, not part of Phase 3.5.
 - `ProjectSettings/Packages/com.unity.ai.assistant` is untracked and belongs with that package change.
 - `Assets/Editor.meta` is untracked while `Assets/Editor/` appears empty. Staging the orphan `.meta` alone would fail the CI meta check; confirm the folder before committing either.
@@ -81,6 +121,14 @@ Phase 3.5 semantics:
 - `GameController` publishes `HaveDisconnectHouse(Vector2Int)` only on a `true` to `false` transition, keeping presentation out of `GridManager` and `PathFinder`. The origin house at `(0, 0)` is not exempt. A cluster of houses connected only to each other still counts as connected.
 - Two-pass `RoadCheck`: measure every house first, then write state, so the write does not change the inputs of the same pass. `House.HasSpawnedSuccessor` is never reset on disconnect, so repeated disconnect and reconnect cannot farm houses. At most one house holds `HasSpawnedSuccessor == false` at a time, so no spawn cap is needed. Caveat: see open item 3 in Section 2.
 
+Phase 4 semantics:
+- Vehicles move only on `Road` cells. Houses are route start and end points only, so a route never passes through an intermediate house.
+- `Vehicle.CurrentCell` returns the cell being approached, not the cell just left. A reroute therefore never makes the vehicle step back one cell.
+- `Vehicle.Init` owns the initial placement because `Instantiate` is called without a position. Without it, the vehicle appears at the prefab origin and cuts across the map.
+- One vehicle is spawned per connection event through `HaveConnectHouse`. No cap is applied, by choice.
+- A vehicle unsubscribes from `ReachedDestination` before it is destroyed.
+- Demo expected values are taken from what the real code produces, not from assumed numbers. The demo reset destroys vehicles first, then houses, then the grid, and waits for Destroy to finish before rebuilding. The runner turns off player input so results are deterministic.
+
 ## 4. Ruled Out
 
 - Full agent autonomy without an approved plan, or agents inventing design, balance values, or new systems.
@@ -100,8 +148,9 @@ Phase 3.5 semantics:
 
 ## 5. Immediate Next Step
 
-Commit Phase 3.5 and move on:
-1. Commit the feature with Conventional Commits, staging only English docs (`*.md`) and the feature files: `Assets/2.Script/Manager/GameController.cs`, `Assets/2.Script/Traffic/PathFinder.cs`, `Assets/2.Script/House/House.cs`, and `Assets/1.Scenes/Propotype.unity`, each with its `.meta` as Unity generated it. Do not stage `Packages/`, `ProjectSettings/Packages/`, `Assets/Editor.meta`, `.opencode/`, `*.vi.md`, or `note.md` in this commit.
-2. Commit the workflow infrastructure (`.opencode/` and `AGENT_WORKFLOW.md`) in its own commit, after confirming the `Assets/Editor.meta` orphan.
-3. Carry open items 1 to 4 of Section 2 into the Phase 4 plan. Item 1 (`PathFinder` gridManager wiring) and item 3 (failed-spawn caveat) affect Phase 4 routing directly.
-4. Start Phase 4 (Vehicle Traffic) at Gate 1 with the user's own design thinking in Steps 1 and 2. Launch `roadgame-planner` only after that, and never launch the implementer before the user approves the plan.
+Every task in Section 2 is closed, including the camera and clear-roads tasks. Continue `plan.md`; next item: RoadTile auto-tiling with the 4-bit bitmask. Open it at Gate 1 with the user's own thinking in Steps 1 and 2, then launch `roadgame-planner` only after that, and never launch the implementer before the user approves the plan.
+
+The uncommitted work in Section 2 still needs committing before or alongside that:
+1. Commit with Conventional Commits, staging only English docs (`*.md`) and the feature files listed in Section 2, each with its `.meta` as Unity generated it. Confirm the `Assets/Editor.meta` orphan first. Do not stage `Packages/`, `ProjectSettings/Packages/`, `.opencode/`, `*.vi.md`, or `note.md`.
+2. Phase 3.5 and Phase 4 share `GameController.cs`, `PathFinder.cs`, and `Propotype.unity`. Decide with the user whether they go in one commit or two. The Demo files and the Phase 4 traffic files can be a separate commit.
+3. Commit the workflow infrastructure (`.opencode/` and `AGENT_WORKFLOW.md`) in its own commit.
